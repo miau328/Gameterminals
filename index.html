@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROYECTO 404</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{background:#120909;border-bottom:1px solid #b51c2a;padding:22px;text-align:center}
+header h1{color:#ff303e;letter-spacing:4px;margin:0}
+header p{color:#888;font-size:12px}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:#151515;border:1px solid #393939;padding:16px;border-radius:8px;margin-bottom:14px}
+h2{color:#ff3544}
+button{background:#b51c2a;color:white;border:0;padding:14px;border-radius:5px;width:100%;font-weight:bold;margin-top:10px}
+button:disabled{background:#333;color:#777}
+input{width:100%;padding:14px;background:#080808;border:1px solid #a51d29;color:white;margin-top:12px;border-radius:5px}
+.small{color:#888;font-size:12px}
+.terminal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.terminal button{width:auto;min-width:105px;margin:0}
+#message{color:#ff5555;margin-top:12px}
+#game,#success{display:none}
+#progress{height:8px;background:#333;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#e52535;transition:.3s}
+#success{text-align:center;border-color:#c52232}
+#success h1{color:#ff303e}
+</style>
+</head>
+<body>
+
+<header>
+<h1>PROYECTO 404</h1>
+<p>NEXUS CORPORATION · SISTEMA EXPERIMENTAL</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Panel de investigación</h2>
+<p>Terminales completadas: <b id="count">0</b>/10</p>
+<div id="progress"><div id="bar"></div></div>
+<p class="small">Descubre los secretos de NEXUS.</p>
+</div>
+
+<div id="list" class="card">
+<h2>Terminales</h2>
+<div id="terminals"></div>
+</div>
+
+<div id="game" class="card">
+<h2 id="title"></h2>
+<p id="description"></p>
+<p id="question"></p>
+<input id="answer" placeholder="Escribe tu respuesta">
+<button onclick="check()">COMPROBAR</button>
+<p id="message"></p>
+<button onclick="back()" style="background:#333">VOLVER</button>
+</div>
+
+<div id="success" class="card">
+<h1>ACCESO DESBLOQUEADO</h1>
+<p>Todas las terminales han sido completadas.</p>
+<p style="color:#999">AUTORIZACIÓN CONCEDIDA</p>
+<button onclick="goToHub()">ENTRAR A MEOW BEAM HUB</button>
+</div>
+
+<div class="small" style="text-align:center;padding:20px">
+SYSTEM 404 · VERSIÓN 1.1
+</div>
+</main>
+
+<script>
+const HUB="https://miau328.github.io/SiteCodeBypass/";
+
+const data=[
+["Terminal Central","Tengo teclas, pero no abro puertas. Tengo espacio, pero no soy una habitación.","teclado"],
+["Terminal NEXUS","¿Qué tiene páginas pero no es un libro y puede abrirse en internet?","sitio web"],
+["Terminal Perdida","Cuanto más me quitas, más grande me vuelvo. ¿Qué soy?","agujero"],
+["Terminal Roja","¿Qué tiene agujas pero no cose?","reloj"],
+["Terminal Fantasma","No tengo voz, pero repito lo que dices. ¿Qué soy?","eco"],
+["Terminal Archivo","¿Qué mes tiene 28 días?","todos"],
+["Terminal Omega","¿Qué sube pero nunca baja?","edad"],
+["Terminal Zero","¿Qué puedes romper sin tocarlo?","promesa"],
+["Terminal 404","¿Qué tiene ciudades pero no casas, ríos pero no agua?","mapa"],
+["Terminal Final","¿Qué desaparece cuando dices su nombre?","silencio"]
+];
+
+let unlocked=Number(localStorage.getItem("p404_unlocked")||1);
+let completed=JSON.parse(localStorage.getItem("p404_completed")||"[]");
+let current=0;
+
+function render(){
+document.getElementById("count").textContent=completed.length;
+document.getElementById("bar").style.width=(completed.length*10)+"%";
+document.getElementById("terminals").innerHTML="";
+
+data.forEach((t,i)=>{
+let div=document.createElement("div");
+div.className="terminal";
+
+let name=document.createElement("span");
+name.textContent=String(i+1).padStart(2,"0")+" · "+t[0];
+
+let btn=document.createElement("button");
+btn.textContent=completed.includes(i)?"COMPLETADA":i<unlocked?"ENTRAR":"BLOQUEADA";
+btn.disabled=i>=unlocked||completed.includes(i);
+
+btn.onclick=()=>openTerminal(i);
+div.append(name,btn);
+document.getElementById("terminals").append(div);
+});
+}
+
+function openTerminal(i){
+current=i;
+document.getElementById("list").style.display="none";
+document.getElementById("game").style.display="block";
+document.getElementById("success").style.display="none";
+
+document.getElementById("title").textContent=data[i][0];
+document.getElementById("description").textContent="DESAFÍO "+(i+1)+" / 10";
+document.getElementById("question").textContent=data[i][1];
+document.getElementById("answer").value="";
+document.getElementById("message").textContent="";
+}
+
+function check(){
+let answer=document.getElementById("answer").value.trim().toLowerCase();
+let correct=data[current][2].toLowerCase();
+
+if(answer===correct){
+
+if(!completed.includes(current)){
+completed.push(current);
+}
+
+if(current+2>unlocked){
+unlocked=Math.min(10,current+2);
+}
+
+localStorage.setItem("p404_completed",JSON.stringify(completed));
+localStorage.setItem("p404_unlocked",unlocked);
+
+if(completed.length===10){
+document.getElementById("list").style.display="none";
+document.getElementById("game").style.display="none";
+document.getElementById("success").style.display="block";
+}else{
+document.getElementById("message").textContent="¡CORRECTO! NUEVA TERMINAL DESBLOQUEADA.";
+document.getElementById("answer").disabled=true;
+}
+
+render();
+
+}else{
+document.getElementById("message").textContent="RESPUESTA INCORRECTA. SIGUE INVESTIGANDO.";
+}
+}
+
+function back(){
+document.getElementById("game").style.display="none";
+document.getElementById("list").style.display="block";
+document.getElementById("answer").disabled=false;
+render();
+}
+
+function goToHub(){
+window.location.href=HUB;
+}
+
+if(completed.length===10){
+document.getElementById("list").style.display="none";
+document.getElementById("success").style.display="block";
+}
+
+render();
+</script>
+
+</body>
+  </html>
+  
